@@ -261,16 +261,33 @@
       const mid = (lo + hi) / 2;
       weight *= Math.max(0.3, 1 - Math.abs(pitch - mid) / 20);
 
-      // Leading tone logic (minor keys)
-      if (isRaised7th(pitch, keyDef)) {
-        weight *= (pitch > prevPitch) ? 1.5 : 0.05;
-      }
-      if (isRaised7th(prevPitch, keyDef)) {
-        const tonicPC = keyDef.tonic % 12;
-        if (pitch % 12 === tonicPC && pitch === prevPitch + 1) {
-          weight *= 100;
-        } else {
-          continue;
+      // Minor key voice leading
+      if (keyDef.mode === "minor") {
+        const degCandidate = ((pitch - keyDef.tonic) % 12 + 12) % 12;
+        const degPrev = ((prevPitch - keyDef.tonic) % 12 + 12) % 12;
+
+        // Ti (raised 7th) as candidate
+        if (isRaised7th(pitch, keyDef)) {
+          weight *= (pitch > prevPitch) ? 1.5 : 0.05;
+          // Te→Ti chromatic approach: strongly penalize
+          if (degPrev === 10) weight *= 0.06;
+          // Me→Ti augmented interval: penalize
+          if (degPrev === 3) weight *= 0.08;
+        }
+
+        // Te (natural 7th) ascending: penalize — use Ti for upward resolution
+        if (degCandidate === 10 && pitch > prevPitch) {
+          weight *= 0.12;
+        }
+
+        // Previous note was Ti: must resolve up to Do
+        if (isRaised7th(prevPitch, keyDef)) {
+          const tonicPC = keyDef.tonic % 12;
+          if (pitch % 12 === tonicPC && pitch === prevPitch + 1) {
+            weight *= 100;
+          } else {
+            continue;
+          }
         }
       }
 
@@ -442,6 +459,14 @@
       Math.abs(b - currentPitch) < Math.abs(a - currentPitch) ? b : a
     );
 
+    // Minor keys: strongly prefer Ti (raised 7th) a half-step below the tonic
+    if (keyDef.mode === "minor") {
+      const ti = closestEnd - 1;
+      if (scalePitches.includes(ti) && isRaised7th(ti, keyDef)) {
+        return ti;
+      }
+    }
+
     const candidates = scalePitches.filter(p => {
       const deg = scaleDegree(p, keyDef);
       const dist = Math.abs(p - closestEnd);
@@ -459,15 +484,6 @@
 
     const stepAbove = scalePitches.find(p => p > closestEnd && Math.abs(p - closestEnd) <= 3);
     const stepBelow = scalePitches.filter(p => p < closestEnd && Math.abs(p - closestEnd) <= 3).pop();
-
-    if (keyDef.mode === "minor") {
-      const raised7ths = scalePitches.filter(p => isRaised7th(p, keyDef) && Math.abs(p - closestEnd) <= 3);
-      if (raised7ths.length > 0) {
-        return raised7ths.reduce((a, b) =>
-          Math.abs(b - currentPitch) < Math.abs(a - currentPitch) ? b : a
-        );
-      }
-    }
 
     return stepAbove || stepBelow || currentPitch;
   }

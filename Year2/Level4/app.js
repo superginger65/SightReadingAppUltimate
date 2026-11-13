@@ -222,14 +222,16 @@
       return durations.map(() => "D");
     }
 
-    // Compound meter: D on primary beats (eighth 0, 3) or notes spanning beat 3
+    // Compound meter: D on primary beats (eighth 0, 3) or notes spanning beat 3;
+    // otherwise U, but never two ups in a row
     const dirs = [];
     let eighthPos = 0;
     for (const dur of durations) {
       const durEighths = dur * 2;
       const onPrimary = (eighthPos === 0 || eighthPos === 3);
       const spansPrimary = (eighthPos < 3 && eighthPos + durEighths > 3);
-      dirs.push((onPrimary || spansPrimary) ? "D" : "U");
+      const prevUp = dirs.length > 0 && dirs[dirs.length - 1] === "U";
+      dirs.push((onPrimary || spansPrimary || prevUp) ? "D" : "U");
       eighthPos += durEighths;
     }
     return dirs;

@@ -1494,7 +1494,7 @@
   let activeSources = [];
   const HIGHLIGHT_COLOR = "#00aaff";
 
-  // --- Audio sample mapping: MIDI → filename (full E3–F5 chromatic range) ---
+  // --- Audio sample mapping: MIDI → filename (full E3–F5 chromatic range, plus G5) ---
   const MIDI_SAMPLE_MAP = {
     52: "audio/E.mp3",           // E3
     53: "audio/F.mp3",           // F3
@@ -1522,6 +1522,7 @@
     75: "audio/Ds2-Eb2.wav",     // D#5/Eb5
     76: "audio/E2.wav",          // E5
     77: "audio/F2.mp3",          // F5
+    79: "audio/G2.wav",          // G5
   };
 
   const sampleBuffers = {};

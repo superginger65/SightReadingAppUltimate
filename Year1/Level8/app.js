@@ -1859,6 +1859,16 @@
     history.push(entry);
     try { localStorage.setItem(SCORE_HISTORY_KEY, JSON.stringify(history)); }
     catch (e) { /* storage full */ }
+    sendScoreToPortal(entry);
+  }
+
+  // Inside Shearer Classroom, the book reader saves the score to the student's
+  // account, for their instructor (media-viewer.tsx in the portal). On its own
+  // page there is no one to tell. The score holds nothing personal, so any
+  // embedding page may receive it.
+  function sendScoreToPortal(entry) {
+    if (window.parent === window) return;
+    window.parent.postMessage({ type: "sight-reader-score", entry: entry }, "*");
   }
 
   function showHistory() {

@@ -799,7 +799,8 @@
       }
     }
 
-    const totalNotes = results.filter(function (r) { return r.evaluated; }).length || expected.length;
+    // Out of the whole piece: notes not reached before stopping early count as missed
+    const totalNotes = expected.length;
     const correctNotes = results.filter(function (r) { return r.pitchCorrect; }).length;
     const matchedNotes = results.filter(function (r) { return r.matched; }).length;
 
